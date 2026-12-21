@@ -2,7 +2,26 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const R = require('../js/rules.js');
 
-const S = () => R.cloneSettings(R.DEFAULT_SETTINGS);
+// 範例設定：一般大學生的課表（預設值本身是空白的）
+const SAMPLE = {
+  ...R.DEFAULT_SETTINGS,
+  blockedDates: ['2026-11-19', '2026-11-20'],
+  semester: { start: '2026-09-01', end: '2027-01-15' },
+  courses: [
+    { id: 'c1', name: '上課', weekday: 1, start: '09:10', end: '12:00' },
+    { id: 'c2', name: '上課', weekday: 2, start: '09:10', end: '12:00' },
+    { id: 'c3', name: '上課', weekday: 3, start: '08:00', end: '12:00' },
+    { id: 'c4', name: '上課', weekday: 4, start: '09:10', end: '12:00' },
+    { id: 'c5', name: '上課', weekday: 5, start: '16:20', end: '18:10' }
+  ]
+};
+const S = () => R.cloneSettings(SAMPLE);
+
+test('預設值是空白的：沒有課表、沒有禁排日', () => {
+  assert.deepEqual(R.DEFAULT_SETTINGS.courses, []);
+  assert.deepEqual(R.DEFAULT_SETTINGS.blockedDates, []);
+  assert.equal(R.whyUnavailable(R.DEFAULT_SETTINGS, 2026, 11, 16, 9), null);
+});
 const avail = (s, y, m, d) => {
   const out = [];
   for (let h = s.dayStart; h < s.dayEnd; h++) if (!R.whyUnavailable(s, y, m, d, h)) out.push(h);

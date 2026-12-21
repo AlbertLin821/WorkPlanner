@@ -9,18 +9,12 @@
     dayEnd: 18,
     lunch: { enabled: true, start: '12:00', end: '13:00' },
     allowWeekend: false,
-    blockedDates: ['2026-11-19', '2026-11-20'],
+    blockedDates: [],
     maxDaily: 8,
     maxStreak: 4,
     restHours: 1,
-    semester: { start: '2026-09-01', end: '2027-01-15' },
-    courses: [
-      { id: 'c1', name: '上課', weekday: 1, start: '09:10', end: '12:00' },
-      { id: 'c2', name: '上課', weekday: 2, start: '09:10', end: '12:00' },
-      { id: 'c3', name: '上課', weekday: 3, start: '08:00', end: '12:00' },
-      { id: 'c4', name: '上課', weekday: 4, start: '09:10', end: '12:00' },
-      { id: 'c5', name: '上課', weekday: 5, start: '16:20', end: '18:10' }
-    ]
+    semester: { start: '', end: '' },
+    courses: []
   };
 
   const cloneSettings = s => JSON.parse(JSON.stringify(s));

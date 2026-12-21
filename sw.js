@@ -1,5 +1,5 @@
 /* 離線快取：有網路先抓最新版（network-first），離線才用快取。改版時調高 VERSION。 */
-const VERSION = 'workplanner-v2.0.0';
+const VERSION = 'workplanner-v2.0.1';
 const SHELL = ['./', 'index.html', 'styles.css', 'js/rules.js', 'js/store.js', 'js/tour.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 

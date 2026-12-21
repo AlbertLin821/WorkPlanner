@@ -16,7 +16,8 @@ test('沒有任何資料 → 預設設定', () => {
   const st = St.loadState(mem());
   assert.equal(st.settings.maxStreak, 4);
   assert.equal(st.courses, undefined);
-  assert.equal(st.settings.courses.length, 5);
+  assert.equal(st.settings.courses.length, 0);
+  assert.deepEqual(st.settings.blockedDates, []);
   assert.deepEqual(st.months, {});
   assert.equal(st.tourDone, false);
 });

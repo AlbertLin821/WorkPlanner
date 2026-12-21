@@ -112,7 +112,7 @@
     const prefix = `${R.ymd(view.y, view.m, 1).slice(0, 7)}-`;
     const blocked = s.blockedDates.filter(x => x.startsWith(prefix)).length;
     const parts = [
-      semOverlap ? `課表 ${s.courses.length} 段` : '本月非學期，不套用課表',
+      !s.courses.length ? '尚未設定課表' : (semOverlap ? `課表 ${s.courses.length} 段` : '本月非學期，不套用課表'),
       `禁排 ${blocked} 天${s.allowWeekend ? '' : '＋週末'}`,
       `${pad(s.dayStart)}–${pad(s.dayEnd)} 點`,
       `連續 ${s.maxStreak}h 休 ${s.restHours}h`,
