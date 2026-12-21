@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f7f6" />
+<meta name="description" content="工讀排班：依課表與限制自動避開上課時段，安排每月工讀工時。" />
+<title>工讀排班</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mview="cal" data-tab="day">
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <h1>工讀排班</h1>
+      <span class="brand-sub">資料只存在這台裝置</span>
+    </div>
+
+    <div class="monthnav" id="monthNav">
+      <button class="navbtn" id="prevMonth" type="button" aria-label="上個月">‹</button>
+      <div class="monthpick">
+        <button class="monthlabel" id="monthLabel" type="button" aria-haspopup="dialog" aria-expanded="false">2026 年 11 月</button>
+        <div class="monthpop" id="monthPop" hidden>
+          <div class="yearrow">
+            <button class="navbtn" type="button" id="popPrevYear" aria-label="前一年">‹</button>
+            <strong id="popYear">2026</strong>
+            <button class="navbtn" type="button" id="popNextYear" aria-label="下一年">›</button>
+          </div>
+          <div class="monthgrid" id="popMonths"></div>
+        </div>
+      </div>
+      <button class="navbtn" id="nextMonth" type="button" aria-label="下個月">›</button>
+      <button class="ghost" id="todayBtn" type="button">本月</button>
+    </div>
+
+    <section class="stats" id="stats" aria-label="本月工時統計">
+      <div class="stat main">
+        <span class="k">已排 / 目標</span>
+        <span class="v"><b id="selectedTotal">0</b><span class="sep">/</span><input id="targetInput" class="target-input" type="number" min="0" max="300" step="1" value="40" aria-label="本月目標工時"><span class="u">h</span></span>
+        <span class="bar"><i id="progress"></i></span>
+      </div>
+      <div class="stat"><span class="k">還差</span><span class="v"><b id="remaining">40</b><span class="u">h</span></span></div>
+      <div class="stat"><span class="k">工作日</span><span class="v"><b id="workdays">0</b><span class="u">天</span></span></div>
+      <div class="stat"><span class="k">尚可上限</span><span class="v"><b id="capacity">—</b><span class="u">h</span></span></div>
+    </section>
+
+    <div class="topactions">
+      <button class="action" id="settingsBtn" type="button">限制設定</button>
+      <button class="iconbtn" id="helpBtn" type="button" aria-label="使用教學" title="使用教學">?</button>
+    </div>
+  </header>
+
+  <main class="work">
+    <section class="panel calpanel" id="calPanel" aria-label="月曆">
+      <div class="panel-head">
+        <h2 id="calTitle">十一月</h2>
+        <button class="rulesum" id="rulesSummary" type="button" title="點擊修改限制">目前套用的限制</button>
+      </div>
+      <div class="conflictbar" id="conflictBar" hidden>
+        <span id="conflictText"></span>
+        <button class="linkbtn" id="fixConflicts" type="button">移除衝突時段</button>
+      </div>
+      <div class="weekheads"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="we">六</div><div class="we">日</div></div>
+      <div id="calendar" class="calendar"></div>
+      <div class="actions" id="actions">
+        <button class="action strong" id="draftBtn" type="button">自動補滿目標</button>
+        <button class="action" id="copyBtn" type="button">複製排班表</button>
+        <button class="action" id="csvBtn" type="button">下載 CSV</button>
+        <button class="action danger" id="clearBtn" type="button">清空本月</button>
+        <span class="legend">
+          <span><i class="key open"></i>可排</span>
+          <span><i class="key picked"></i>已排</span>
+          <span><i class="key off"></i>不排班</span>
+          <span><i class="key bad"></i>衝突</span>
+        </span>
+      </div>
+    </section>
+
+    <aside class="panel side" id="sidePanel">
+      <div class="tabs" role="tablist">
+        <button role="tab" type="button" id="tabDay" data-tab="day" aria-selected="true">當日時段</button>
+        <button role="tab" type="button" id="tabList" data-tab="list" aria-selected="false">排班明細 <span class="count" id="listCount"></span></button>
+      </div>
+
+      <div class="tabpane" id="paneDay" role="tabpanel" aria-labelledby="tabDay">
+        <div class="detail-title">
+          <h3 id="dayTitle">—</h3>
+          <span id="dayPill" class="pill">—</span>
+        </div>
+        <p class="tip" id="dayTip"></p>
+        <div class="slotrows" id="hourList"></div>
+        <div class="labels" id="labelBox">
+          <div class="lbl">班別名稱</div>
+          <div class="tags" id="tagList"></div>
+          <div class="chiprow" id="chipRow"></div>
+          <div class="taginput">
+            <input id="tagInput" type="text" placeholder="自訂班別，例如：圖書館" maxlength="12" aria-label="新增班別名稱">
+            <button class="action" id="tagAddBtn" type="button">加入</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="paneList" role="tabpanel" aria-labelledby="tabList">
+        <div class="filters" id="filterBar"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>日期</th><th>時段</th><th>班別</th><th class="num">時數</th></tr></thead>
+            <tbody id="planRows"></tbody>
+          </table>
+        </div>
+        <p class="note">自動草案僅供參考，不代表實際出勤；工作日誌請以實際紀錄為準。</p>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="mobilenav" aria-label="切換畫面">
+    <button type="button" data-mview="cal">月曆</button>
+    <button type="button" data-mview="day">當日</button>
+    <button type="button" data-mview="list">明細</button>
+  </nav>
+</div>
+
+<dialog class="sheet" id="settingsDlg" aria-labelledby="settingsTitle">
+  <form method="dialog" class="sheet-inner" id="settingsForm">
+    <header class="sheet-head">
+      <h2 id="settingsTitle">限制設定</h2>
+      <div class="tabs small" role="tablist">
+        <button type="button" role="tab" data-stab="course" aria-selected="true">課表</button>
+        <button type="button" role="tab" data-stab="dates" aria-selected="false">禁排日</button>
+        <button type="button" role="tab" data-stab="rules" aria-selected="false">工時規則</button>
+      </div>
+    </header>
+
+    <div class="sheet-body">
+      <section class="spane" data-spane="course">
+        <div class="row">
+          <label class="field">學期開始<input type="date" id="semStart"></label>
+          <label class="field">學期結束<input type="date" id="semEnd"></label>
+          <p class="hint">學期以外的日期不會擋上課時段；兩格都留空＝全年套用。</p>
+        </div>
+        <div class="course-layout">
+          <div>
+            <div class="lbl">每週課表 <span class="hint inline">點空白處可新增一小時的課</span></div>
+            <div class="week" id="weekGrid"></div>
+          </div>
+          <div>
+            <div class="lbl">課程時段</div>
+            <div class="courselist" id="courseList"></div>
+            <button type="button" class="action" id="addCourse">＋ 新增課程</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="spane" data-spane="dates" hidden>
+        <label class="check"><input type="checkbox" id="allowWeekend"> 週末（六、日）也可以排班</label>
+        <div class="dates-layout">
+          <div class="minical">
+            <div class="yearrow">
+              <button type="button" class="navbtn" id="bPrev" aria-label="上個月">‹</button>
+              <strong id="bTitle"></strong>
+              <button type="button" class="navbtn" id="bNext" aria-label="下個月">›</button>
+            </div>
+            <div class="miniheads"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+            <div class="minigrid" id="bGrid"></div>
+            <p class="hint">點日期切換「不排班」，例如考試週、國定假日。</p>
+          </div>
+          <div>
+            <div class="lbl">已設定的不排班日期</div>
+            <div class="tags" id="bList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spane" data-spane="rules" hidden>
+        <div class="rulegrid">
+          <label class="field">每天最早<select id="rDayStart"></select></label>
+          <label class="field">每天最晚<select id="rDayEnd"></select></label>
+          <span></span>
+          <label class="check"><input type="checkbox" id="rLunchOn"> 午休不排班</label>
+          <label class="field">午休開始<input type="time" id="rLunchStart" step="300"></label>
+          <label class="field">午休結束<input type="time" id="rLunchEnd" step="300"></label>
+          <label class="field">每日最多（小時）<input type="number" id="rMaxDaily" min="1" max="24"></label>
+          <label class="field">連續最多（小時）<input type="number" id="rMaxStreak" min="1" max="24"></label>
+          <label class="field">之後至少休息（小時）<input type="number" id="rRest" min="1" max="12"></label>
+        </div>
+        <p class="hint">例：連續最多 4、休息 1 → 連續工作滿 4 小時後，至少隔 1 小時才能再排。</p>
+      </section>
+    </div>
+
+    <footer class="sheet-foot">
+      <button type="button" class="linkbtn" id="resetSettings">還原預設</button>
+      <span class="grow"></span>
+      <button type="button" class="action" id="cancelSettings">取消</button>
+      <button type="button" class="action strong" id="saveSettings">儲存</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" role="status" aria-live="polite" id="toast"></div>
+
+<script src="js/rules.js"></script>
+<script src="js/store.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
