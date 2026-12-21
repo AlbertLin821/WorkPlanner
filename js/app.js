@@ -4,7 +4,7 @@
   const R = window.Rules, St = window.Store;
   const { pad, WEEKDAYS } = R;
   const $ = id => document.getElementById(id);
-  const PRESET_SHIFTS = ['早班', '中班', '晚班', '假日班', '值班'];
+  const PRESET_SHIFTS = ['早班', '晚班'];
   const MONTH_ZH = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const timeRange = h => `${pad(h)}:00–${pad(h + 1)}:00`;
@@ -201,7 +201,7 @@
     pill.className = 'pill' + ((closed || (!remaining && !picked.length)) ? ' no' : (remaining ? ' ok' : ''));
     $('dayTip').textContent = closed
       ? (closed === '週末' ? '週末不排班（可在「限制設定 → 禁排日」開放）。' : '這天設定為不排班。')
-      : `點時段新增／取消一小時。連續滿 ${s.maxStreak} 小時須休息 ${s.restHours} 小時。`;
+      : '點時段新增／取消一小時。';
     const list = $('hourList'); list.replaceChildren();
     const hours = new Set(picked);
     for (let h = s.dayStart; h < s.dayEnd; h++) hours.add(h);

@@ -23,7 +23,6 @@ button:disabled{cursor:not-allowed}
 .top{display:flex;align-items:center;gap:18px;flex-wrap:nowrap}
 .brand{display:flex;flex-direction:column;min-width:max-content}
 .brand h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
-.brand-sub{font-size:11px;color:var(--muted)}
 .monthnav{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:100px;padding:3px}
 .navbtn{width:30px;height:30px;border-radius:100px;font-size:18px;line-height:1;color:var(--sub);display:grid;place-items:center}
 .navbtn:hover{background:var(--bg);color:var(--ink)}
@@ -44,12 +43,13 @@ button:disabled{cursor:not-allowed}
 .stats{display:flex;align-items:center;flex:1;min-width:0;justify-content:center}
 .stat{display:flex;flex-direction:column;padding:0 16px;border-left:1px solid var(--line);min-width:0}
 .stat:first-child{border-left:0}
+.stat.main{align-items:center}
 .stat .k{font-size:10.5px;color:var(--muted);letter-spacing:.05em}
 .stat .v{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat .v b{font-size:22px;font-weight:550;letter-spacing:-.02em}
 .stat .u{font-size:11px;color:var(--muted)}
 .sep{color:var(--line2)}
-.target-input{width:2.9em;border:0;border-bottom:1px dashed var(--line2);background:transparent;font-size:18px;font-weight:550;padding:0 1px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.target-input{width:3ch;field-sizing:content;min-width:2ch;text-align:center;border:0;border-bottom:1px dashed var(--line2);background:transparent;font-size:18px;font-weight:550;padding:0 1px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .target-input::-webkit-outer-spin-button,.target-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .target-input:focus{outline:none;border-bottom-color:var(--ink)}
 .bar{display:block;margin-top:5px;height:3px;background:var(--line);border-radius:2px;overflow:hidden;width:150px}
@@ -234,7 +234,6 @@ tr.clickable:hover td{background:var(--hover)}
 
 /* ---------- 中等寬度：統計縮小 ---------- */
 @media (max-width:1180px){
-  .brand-sub{display:none}
   .stat{padding:0 10px}
   .bar{width:100px}
   .stat .v b{font-size:19px}
