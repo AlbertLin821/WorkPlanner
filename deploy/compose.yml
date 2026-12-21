@@ -1,0 +1,11 @@
+# 在 hpserver 上以 nginx 靜態託管工讀排班；只開在本機 8088，對外由 Cloudflare Tunnel 轉發。
+services:
+  web:
+    image: nginx:1.27-alpine
+    container_name: workplanner
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro

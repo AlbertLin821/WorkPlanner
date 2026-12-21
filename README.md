@@ -19,7 +19,15 @@ npm start            # 等同 python -m http.server 5173
 # 瀏覽器開 http://localhost:5173
 ```
 
-部署到 GitHub Pages：把整個資料夾推到 repository，於 Settings → Pages 選擇分支即可。
+### 自架部署（Docker + nginx）
+
+`deploy/` 內有 nginx 設定與 docker compose 檔，`deploy/deploy.sh` 會先跑測試，再把網站檔案上傳到伺服器並啟動容器（只開在 `127.0.0.1:8088`）：
+
+```bash
+DEPLOY_HOST=你的伺服器 bash deploy/deploy.sh
+```
+
+對外網址可用 Cloudflare Tunnel 或任何反向代理指到 `http://localhost:8088`。也可以直接放到 GitHub Pages 等靜態空間。
 
 ## 測試
 
