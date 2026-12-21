@@ -143,16 +143,30 @@
     for (const [k, v] of Object.entries(plan)) next[k] = [...v];
     let total = Object.values(next).reduce((a, v) => a + v.length, 0);
     const days = daysInMonth(y, m);
+    const free = d => {
+      const out = [];
+      for (let h = s.dayStart; h < s.dayEnd; h++) if (!whyUnavailable(s, y, m, d, h)) out.push(h);
+      return out;
+    };
+    // 第一輪：空白的日子各排一段，挑當天最長的連續可排區段
     for (let d = Math.max(1, fromDay); d <= days && total < target; d++) {
       if (next[d] && next[d].length) continue;
-      const cur = [];
-      for (let h = s.dayStart; h < s.dayEnd && total < target && cur.length < s.maxStreak; h++) {
-        if (whyUnavailable(s, y, m, d, h)) { if (cur.length) break; continue; }
-        if (cur.length && cur[cur.length - 1] !== h - 1) break;
-        if (!validHours(s, [...cur, h])) break;
-        cur.push(h); total++;
+      const runs = toRanges(free(d)).sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.start - b.start);
+      if (!runs.length) continue;
+      const len = Math.min(runs[0].end - runs[0].start, s.maxStreak, s.maxDaily, target - total);
+      const block = [];
+      for (let h = runs[0].start; h < runs[0].start + len; h++) block.push(h);
+      next[d] = block; total += block.length;
+    }
+    // 第二輪：還沒達標就逐小時補在合法的位置
+    for (let d = Math.max(1, fromDay); d <= days && total < target; d++) {
+      for (const h of free(d)) {
+        if (total >= target) break;
+        const curHours = next[d] || [];
+        if (curHours.includes(h)) continue;
+        const trial = [...curHours, h].sort((a, b) => a - b);
+        if (validHours(s, trial)) { next[d] = trial; total++; }
       }
-      if (cur.length) next[d] = cur;
     }
     return next;
   }

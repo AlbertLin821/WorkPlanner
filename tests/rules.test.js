@@ -97,3 +97,18 @@ test('autoDraft：達到目標且全部合法', () => {
   }
   assert.equal(total, 40);
 });
+
+test('autoDraft：每天選最長的可排區段（週一跳過 08 單獨一小時，排 13–17）', () => {
+  const s = S();
+  const plan = R.autoDraft(s, 2026, 11, {}, 4, 16);
+  assert.deepEqual(plan, { 16: [13, 14, 15, 16] });
+});
+
+test('autoDraft：一天一段不夠時，第二輪補到目標', () => {
+  const s = S();
+  s.blockedDates = [];
+  const plan = R.autoDraft(s, 2026, 11, {}, 130, 1);
+  const total = Object.values(plan).reduce((a, v) => a + v.length, 0);
+  assert.ok(total > 21 * 4, `total ${total}`);
+  for (const [d, hours] of Object.entries(plan)) assert.equal(R.validHours(s, hours), true, `day ${d}`);
+});
