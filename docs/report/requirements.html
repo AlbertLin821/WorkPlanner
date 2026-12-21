@@ -50,7 +50,9 @@
     <tr><td>授課教師</td><td>（請填寫）</td></tr>
     <tr><td>學生姓名</td><td>（請填寫）</td></tr>
     <tr><td>學號</td><td>（請填寫）</td></tr>
-    <tr><td>版本</td><td>v2.0.0</td></tr>
+    <tr><td>網址</td><td>https://wp.mizul.org</td></tr>
+    <tr><td>原始碼</td><td>github.com/AlbertLin821/WorkPlanner</td></tr>
+    <tr><td>版本</td><td>v2.0.1</td></tr>
     <tr><td>日期</td><td>2026 年 12 月</td></tr>
   </table>
 </section>
@@ -113,6 +115,7 @@
   <tr><td>原生手機 App</td><td>最佳手機體驗、可推播</td><td>iOS 上架每年需 99 美元；Android 與 iOS 要分開開發；不支援桌面</td><td class="c">不採用</td></tr>
 </table>
 <p>技術上使用純 HTML、CSS、JavaScript，不需要任何建置工具或第三方套件；單元測試使用 Node.js 內建的 <code>node:test</code>。</p>
+<p>正式網站部署在自架的 Linux 伺服器，網址為 <b>https://wp.mizul.org</b>（架構見 8.3 節）。因為所有資料都存在使用者的瀏覽器，伺服器只負責提供靜態檔案，不需要資料庫或帳號系統，也不會保存任何使用者資料。</p>
 
 <h2 class="break">4. 功能需求</h2>
 <table>
@@ -167,6 +170,8 @@
   <tr><td class="c">NFR-06</td><td>強健性</td><td>儲存資料損毀、欄位缺漏或數值超出範圍時，系統自動以預設值補齊，不會無法開啟。</td></tr>
   <tr><td class="c">NFR-07</td><td>無障礙</td><td>按鈕都有文字或 aria-label；支援鍵盤操作（Tab 移動、PageUp／PageDown 換月、教學方向鍵）；尊重系統的「減少動態效果」設定。</td></tr>
   <tr><td class="c">NFR-08</td><td>可維護性</td><td>規則引擎與儲存邏輯為純函式並有單元測試；不依賴任何第三方套件；以 MIT 授權開源。</td></tr>
+  <tr><td class="c">NFR-09</td><td>部署安全</td><td>網站容器只開在伺服器本機連接埠，對外經 Cloudflare Tunnel 以 HTTPS 提供；不開放任何對外 port。回應附 Content-Security-Policy、X-Content-Type-Options 等安全標頭，隱藏檔（如 .git）一律拒絕。</td></tr>
+  <tr><td class="c">NFR-10</td><td>開源乾淨</td><td>程式內建的預設值不含任何個人課表或日期；新使用者第一次開啟時沒有任何殘留資料。</td></tr>
 </table>
 
 <h2>7. 畫面與操作流程</h2>
@@ -226,7 +231,17 @@
   <tr><td><code>view / tourDone</code></td><td>上次瀏覽的年月／是否已看過教學</td></tr>
 </table>
 
-<h2>9. 測試計畫與結果</h2>
+<h3>8.3 部署架構</h3>
+<table>
+  <tr><th style="width:22%">層級</th><th>說明</th></tr>
+  <tr><td>使用者瀏覽器</td><td>開啟 https://wp.mizul.org；排班資料存在瀏覽器 localStorage，Service Worker 快取網站檔案供離線使用</td></tr>
+  <tr><td>Cloudflare</td><td>DNS（wp.mizul.org → Tunnel）、HTTPS 憑證</td></tr>
+  <tr><td>Cloudflare Tunnel</td><td>伺服器主動向 Cloudflare 建立連線，不需開放對外 port；轉發到 <code>http://localhost:8088</code></td></tr>
+  <tr><td>自架伺服器（Ubuntu）</td><td>Docker 容器 <code>nginx:1.27-alpine</code>，只綁定 <code>127.0.0.1:8088</code>，重開機自動啟動</td></tr>
+</table>
+<p>更新流程：在開發電腦執行 <code>bash deploy/deploy.sh</code>，腳本會先跑全部單元測試，通過後才把網站檔案上傳到伺服器並重新載入 nginx，約 10 秒完成。</p>
+
+<h2 class="break">9. 測試計畫與結果</h2>
 <h3>9.1 單元測試（自動化）</h3>
 <p>執行 <code>npm test</code>，共 22 項，全部通過。</p>
 <table>
@@ -260,7 +275,10 @@
   <tr><td class="c">TC-07</td><td>桌面 1211×768 視窗</td><td>文件高度等於視窗高度，無捲軸</td><td class="c">通過</td></tr>
   <tr><td class="c">TC-08</td><td>手機 375×812：點日期</td><td>自動切到當日時段；底部分頁可切換；無捲軸</td><td class="c">通過</td></tr>
   <tr><td class="c">TC-09</td><td>手機開啟限制設定</td><td>設定分頁可見、課程列不超出畫面</td><td class="c">修正後通過</td></tr>
-  <tr><td class="c">TC-10</td><td>瀏覽器 Console</td><td>無錯誤訊息</td><td class="c">通過</td></tr>
+  <tr><td class="c">TC-10</td><td>瀏覽器 Console（本機）</td><td>無錯誤訊息</td><td class="c">通過</td></tr>
+  <tr><td class="c">TC-11</td><td>外部連線 https://wp.mizul.org</td><td>首頁、程式檔、manifest 回應 200；/.git 回應 403</td><td class="c">修正後通過</td></tr>
+  <tr><td class="c">TC-12</td><td>以全新瀏覽器開啟正式網址</td><td>無課表、無排班，限制摘要顯示「尚未設定課表」，教學自動啟動</td><td class="c">修正後通過</td></tr>
+  <tr><td class="c">TC-13</td><td>正式網址的離線功能</td><td>Service Worker 為 active，快取建立完成</td><td class="c">通過</td></tr>
 </table>
 
 <h2>10. 修正紀錄</h2>
@@ -270,12 +288,16 @@
   <tr><td class="c">2</td><td>修改 CSS 後畫面沒有更新</td><td>Service Worker 先回傳快取的舊檔</td><td>改為「有網路先抓最新版，離線才用快取」</td></tr>
   <tr><td class="c">3</td><td>手機版限制設定看不到分頁、課程列超出畫面</td><td>隱藏側欄分頁的 CSS 選擇器範圍太大；課程列欄寬固定</td><td>縮小選擇器範圍；手機改成兩列排版</td></tr>
   <tr><td class="c">4</td><td>課程時間欄位顯示「上午 0…」被截斷</td><td>中文語系的時間欄位需要較寬的空間</td><td>加寬時間欄位</td></tr>
+  <tr><td class="c">5</td><td>介面資訊過多（使用者回饋）</td><td>副標、提示文字與預設班別太多</td><td>移除副標、精簡提示、預設班別只留早班與晚班、統計數字置中</td></tr>
+  <tr><td class="c">6</td><td>開源後新使用者會看到作者的課表</td><td>預設限制寫入了作者自己的課表與禁排日</td><td>預設值改為空白；測試改用範例課表，並新增「預設值為空白」測試</td></tr>
+  <tr><td class="c">7</td><td>正式網址回應 502 錯誤</td><td>Tunnel 的服務網址設成 https，但伺服器提供的是 http</td><td>改為 <code>http://localhost:8088</code>，由 Cloudflare 負責 HTTPS</td></tr>
+  <tr><td class="c">8</td><td>Console 出現 Cloudflare 分析腳本被擋的訊息</td><td>網域開啟 Web Analytics，Cloudflare 自動插入追蹤腳本，被 CSP 擋下</td><td>依「不使用第三方追蹤」的需求維持阻擋（不影響功能）</td></tr>
 </table>
 <p class="muted">完整的變更歷程保存在 git 版本紀錄中（<code>git log</code>）。</p>
 
 <h2>11. 限制與未來擴充</h2>
 <ul>
-  <li><b>限制：</b>資料只存在單一裝置與瀏覽器，換裝置需要重新輸入；清除瀏覽器資料會一併刪除排班。</li>
+  <li><b>限制：</b>資料只存在單一裝置與瀏覽器，換裝置需要重新輸入；清除瀏覽器資料會一併刪除排班。（曾評估加入帳號與雲端同步，考量隱私與維運成本，本版維持純本機儲存。）</li>
   <li><b>擴充一：</b>匯出／匯入 JSON 備份檔，方便換裝置。</li>
   <li><b>擴充二：</b>匯出 iCal（.ics）加到 Google 日曆或 Apple 行事曆。</li>
   <li><b>擴充三：</b>支援 30 分鐘為單位的班別，以及單週、雙週課程。</li>

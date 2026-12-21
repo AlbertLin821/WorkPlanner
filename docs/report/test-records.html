@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>工讀排班系統｜測試與修正紀錄</title><style>
+@page{size:A4;margin:16mm}
+body{font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;color:#1a1a1a;font-size:10.5pt;line-height:1.6;margin:0}
+h1{font-size:20pt;margin:0 0 2mm} .sub{color:#666;margin-bottom:6mm}
+section{break-inside:avoid;margin:0 0 8mm;padding:2mm} h2{font-size:13pt;margin:0 0 1.5mm} p{margin:0 0 3mm}
+code{font-family:Consolas,monospace;background:#f2f2ef;padding:0 1mm}
+.term{background:#16181d;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.bar{background:#2a2d35;padding:6px 10px;display:flex;gap:6px;align-items:center} .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57} .bar i:nth-child(2){background:#febc2e} .bar i:nth-child(3){background:#28c840}
+.bar span{color:#aab;font-size:9pt;margin-left:8px;font-family:Consolas,monospace}
+pre{margin:0;padding:10px 14px;color:#d8dbe2;font-family:Consolas,"Microsoft JhengHei",monospace;font-size:8.6pt;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.cmd{color:#7ee0bd} .ok{color:#8fd694} .bad{color:#ff7b72} .warn{color:#f2cc60} .info{color:#9ab}
+img.shot{max-width:100%;max-height:120mm;border:1px solid #ddd;border-radius:6px;display:block;margin:0 auto} img.shot.phone{max-height:150mm}
+</style></head><body><header><h1>工讀排班系統　測試與修正紀錄</h1><div class="sub">網址 https://wp.mizul.org　｜　原始碼 github.com/AlbertLin821/WorkPlanner</div></header><section id="r1"><h2>紀錄 1　單元測試全部通過（修正後）</h2><p>執行 <code>npm test</code>：規則引擎與儲存模組共 22 項測試，全部通過。</p><div class="term"><div class="bar"><i></i><i></i><i></i><span>npm test — 修正後</span></div><pre><span class="cmd">$ npm test</span>
+<span class="ok">✔ 預設值是空白的：沒有課表、沒有禁排日 (1.741ms)</span>
+<span class="ok">✔ 原始規則：11/13（五）可排時段 (0.2252ms)</span>
+<span class="ok">✔ 原始規則：11/16（一）08 可排、09 因上課不可排 (0.0815ms)</span>
+<span class="ok">✔ 指定不排班與週末 (0.0551ms)</span>
+<span class="ok">✔ validHours：連續 5 小時不行、每日上限 (0.1317ms)</span>
+<span class="ok">✔ validHours：休息時數 2 小時 (0.069ms)</span>
+<span class="ok">✔ maxHours (0.2587ms)</span>
+<span class="ok">✔ 極端設定不當機 (0.0629ms)</span>
+<span class="ok">✔ 月份天數與月曆格 (0.096ms)</span>
+<span class="ok">✔ 學期外不擋上課；學期空白則全年生效 (0.1051ms)</span>
+<span class="ok">✔ conflicts：新增課程後回報既有排班衝突 (0.132ms)</span>
+<span class="ok">✔ toRanges (0.0555ms)</span>
+<span class="ok">✔ autoDraft：達到目標且全部合法 (0.8482ms)</span>
+<span class="ok">✔ autoDraft：每天選最長的可排區段（週一跳過 08 單獨一小時，排 13–17） (0.1377ms)</span>
+<span class="ok">✔ autoDraft：一天一段不夠時，第二輪補到目標 (0.6602ms)</span>
+<span class="ok">✔ 沒有任何資料 → 預設設定 (0.7914ms)</span>
+<span class="ok">✔ v3（11 月）資料遷移到 months[&quot;2026-11&quot;] (1.1301ms)</span>
+<span class="ok">✔ v2 資料遷入 plan (0.1491ms)</span>
+<span class="ok">✔ 壞 JSON 不會崩潰 (0.0987ms)</span>
+<span class="ok">✔ 已有 v4 就不再遷移舊資料 (0.1196ms)</span>
+<span class="ok">✔ settings 缺欄位以預設補齊、存檔後讀回一致 (0.2323ms)</span>
+<span class="ok">✔ getMonth 建立新月份、清掉超出天數的日期 (0.0987ms)</span>
+<span class="info">ℹ tests 22</span>
+<span class="info">ℹ suites 0</span>
+<span class="info">ℹ pass 22</span>
+<span class="info">ℹ fail 0</span>
+<span class="info">ℹ cancelled 0</span>
+<span class="info">ℹ skipped 0</span>
+<span class="info">ℹ todo 0</span>
+<span class="info">ℹ duration_ms 59.8268</span></pre></div></section><section id="r2"><h2>紀錄 2　修正前的程式無法通過測試</h2><p>把修正前的 <code>js/rules.js</code>（git 版本 2503cc1）套上同一組測試：3 項失敗，分別對應修正紀錄 #1（自動草案只排 1 小時）與 #6（預設值含作者課表）。</p><div class="term"><div class="bar"><i></i><i></i><i></i><span>node --test — 修正前版本</span></div><pre><span class="cmd">$ node --test tests/   # 修正前的 rules.js</span>
+<span class="bad">✖ 預設值是空白的：沒有課表、沒有禁排日 (1.9813ms)</span>
+<span class="ok">✔ 原始規則：11/13（五）可排時段 (0.8641ms)</span>
+<span class="ok">✔ 原始規則：11/16（一）08 可排、09 因上課不可排 (0.1043ms)</span>
+<span class="ok">✔ 指定不排班與週末 (0.0604ms)</span>
+<span class="ok">✔ validHours：連續 5 小時不行、每日上限 (0.1219ms)</span>
+<span class="ok">✔ validHours：休息時數 2 小時 (0.081ms)</span>
+<span class="ok">✔ maxHours (0.2461ms)</span>
+<span class="ok">✔ 極端設定不當機 (0.0652ms)</span>
+<span class="ok">✔ 月份天數與月曆格 (0.1144ms)</span>
+<span class="ok">✔ 學期外不擋上課；學期空白則全年生效 (0.1201ms)</span>
+<span class="ok">✔ conflicts：新增課程後回報既有排班衝突 (0.1369ms)</span>
+<span class="ok">✔ toRanges (0.0759ms)</span>
+<span class="ok">✔ autoDraft：達到目標且全部合法 (0.34ms)</span>
+<span class="bad">✖ autoDraft：每天選最長的可排區段（週一跳過 08 單獨一小時，排 13–17） (0.215ms)</span>
+<span class="bad">✖ autoDraft：一天一段不夠時，第二輪補到目標 (0.371ms)</span>
+<span class="info">ℹ tests 15</span>
+<span class="info">ℹ suites 0</span>
+<span class="info">ℹ pass 12</span>
+<span class="info">ℹ fail 3</span>
+<span class="info">ℹ cancelled 0</span>
+<span class="info">ℹ skipped 0</span>
+<span class="info">ℹ todo 0</span>
+<span class="info">ℹ duration_ms 65.2327</span>
+<span class="bad">✖ failing tests:</span></pre></div></section><section id="r3"><h2>紀錄 3　正式網址檢查</h2><p>從外部連線 https://wp.mizul.org：網站檔案皆回應 200，隱藏檔 /.git 被拒絕（403）。修正紀錄 #7：最初 Tunnel 服務網址設為 https 導致 502，改為 http 後恢復。</p><div class="term"><div class="bar"><i></i><i></i><i></i><span>curl — https://wp.mizul.org</span></div><pre><span class="cmd">$ curl -s -o /dev/null -w &quot;%{http_code} %{content_type} %{url}&quot; https://wp.mizul.org/...</span>
+<span class="ok">200  text/html  https://wp.mizul.org/</span>
+<span class="ok">200  application/javascript  https://wp.mizul.org/js/app.js</span>
+<span class="ok">200  application/javascript  https://wp.mizul.org/sw.js</span>
+<span class="ok">200  application/manifest+json  https://wp.mizul.org/manifest.webmanifest</span>
+<span class="ok">200  image/png  https://wp.mizul.org/icons/icon-192.png</span>
+<span class="warn">403  text/html  https://wp.mizul.org/.git/config</span></pre></div></section><section id="r4"><h2>紀錄 4　版本紀錄（git log）</h2><p>每次修正都留下一筆 commit，從原始單檔版本一路到正式部署。</p><div class="term"><div class="bar"><i></i><i></i><i></i><span>git log</span></div><pre><span class="cmd">$ git log --format=&quot;%h  %ad  %s&quot;</span>
+fdbe539  12/21 15:39  部署腳本固定使用 LF 換行
+1dcf6ea  12/21 15:39  新增自架部署：nginx 設定、docker compose 與部署腳本
+cbb1b39  12/21 15:28  預設限制改為空白，避免開源後帶出個人課表
+4cda4d9  12/21 15:23  更新需求說明書截圖與 PDF（對應介面微調）
+7599b20  12/21 15:20  介面微調：移除副標、統計置中、精簡提示文字、預設班別只留早班與晚班
+fc46d54  12/21 15:14  新增需求說明書（HTML 原稿、截圖與 PDF）
+1d32a5a  12/21 15:09  新版介面：跨年月切換、可編輯限制、單頁版面、互動教學、PWA
+0e3e0af  12/21 15:09  修正：自動草案改選當天最長的可排區段，並以第二輪補足目標
+2503cc1  12/21 15:00  新增規則引擎與儲存遷移模組（含 19 個單元測試）
+a1b5492  12/21 14:57  原始版本：2026 年 11 月工讀排班（單檔）</pre></div></section><section id="r5"><h2>紀錄 5　衝突偵測（手動測試 TC-04）</h2><p>新增週五 09:00「專題」課程後，已排的 09:00 時段被標為衝突並提供一鍵移除。</p><img class="shot" src="img/conflict.png"></section><section id="r6"><h2>紀錄 6　正式網址以全新瀏覽器開啟（TC-12）</h2><p>沒有任何殘留課表或排班，教學導覽自動啟動。</p><img class="shot" src="img/live-fresh.png"></section><section id="r7"><h2>紀錄 7　手機版（TC-08）</h2><p>手機寬度下以底部分頁切換，整頁不捲動。</p><img class="shot phone" src="img/mobile-day.png"></section></body></html>
