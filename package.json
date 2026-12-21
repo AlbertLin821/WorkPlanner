@@ -1,0 +1,11 @@
+{
+  "name": "work-shift-planner",
+  "version": "2.0.0",
+  "description": "工讀排班小工具：依課表與限制安排每月工讀時段（PWA，可離線）",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python -m http.server 5173"
+  }
+}
